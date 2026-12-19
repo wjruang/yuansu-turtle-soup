@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="元素知识库：按名称、符号、原子序数检索结构化元素知识卡。">
+  <title>元素知识库 · 元素知识海龟汤</title>
+  <link rel="stylesheet" href="/assets/css/style.css">
+</head>
+<body data-page="elements">
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/"><span class="brand-mark">◈</span><span>元素知识海龟汤</span></a>
+      <nav class="nav">
+        <a href="/" data-nav="home">题库</a>
+        <a href="/elements" data-nav="elements">元素知识库</a>
+        <a href="/me" data-nav="me">我的进度</a>
+        <a href="/admin" data-nav="admin">管理</a>
+      </nav>
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="切换深色/浅色主题">◐</button>
+    </div>
+  </header>
+
+  <main class="page">
+    <div class="container">
+      <div style="margin-bottom: 18px;">
+        <span class="pill">📚 知识卡</span>
+        <h1 style="margin: 10px 0 6px;">元素知识库</h1>
+        <p class="muted" style="margin:0;">按名称、符号、原子序数检索；按周期、族、类别、标签筛选。<span id="elTotalText"></span></p>
+      </div>
+
+      <div class="card">
+        <div class="filters">
+          <div class="field">
+            <label for="elSearch">搜索</label>
+            <input id="elSearch" type="search" placeholder="名称 / 符号 / 原子序数 / 别名">
+          </div>
+          <div class="field">
+            <label for="elPeriod">周期</label>
+            <select id="elPeriod">
+              <option value="">全部</option>
+              <option value="1">第 1 周期</option>
+              <option value="2">第 2 周期</option>
+              <option value="3">第 3 周期</option>
+              <option value="4">第 4 周期</option>
+              <option value="5">第 5 周期</option>
+              <option value="6">第 6 周期</option>
+              <option value="7">第 7 周期</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="elGroup">族</label>
+            <select id="elGroup">
+              <option value="">全部</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="elCategory">类别</label>
+            <select id="elCategory">
+              <option value="">全部</option>
+              <option value="碱金属">碱金属</option>
+              <option value="碱土金属">碱土金属</option>
+              <option value="过渡金属">过渡金属</option>
+              <option value="主族金属">主族金属</option>
+              <option value="类金属">类金属</option>
+              <option value="非金属">非金属</option>
+              <option value="卤素">卤素</option>
+              <option value="稀有气体">稀有气体</option>
+              <option value="镧系元素">镧系元素</option>
+              <option value="锕系元素">锕系元素</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="elSort">排序</label>
+            <select id="elSort">
+              <option value="atomic">按原子序数</option>
+              <option value="updated">最近更新</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>&nbsp;</label>
+            <button class="btn btn-ghost" id="elReset" type="button">重置</button>
+          </div>
+        </div>
+
+        <div id="elGrid" class="cards-grid" style="margin-top: 18px;"></div>
+        <div id="elPager" class="pagination"></div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">元素知识海龟汤 · 化学推理小站</footer>
+  <script src="/assets/js/common.js"></script>
+  <script src="/assets/js/elements.js"></script>
+</body>
+</html>
