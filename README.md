@@ -15,7 +15,7 @@ GitHub 仓库：https://github.com/wjruang/yuansu-turtle-soup
 | --- | --- | --- |
 | ![题目页](docs/screenshots/play.png) | ![元素知识卡](docs/screenshots/element.png) | ![管理后台](docs/screenshots/admin.png) |
 
-> 画面中的 3 道题与 4 张知识卡（H、C、O、Na）是内置演示数据，可在后台修改或删除。
+> 画面中的 3 道题与 4 张知识卡（H、C、O、Na）是内置演示数据，可在后台修改或删除。另有 6 张竞赛拓展知识卡（Cr、Mo、W、Fe、Ru、Os）与 4 道竞赛题，由 `scripts/seed_competition.py` 导入，内容整理自格林伍德《元素化学》下册（铬族、铁族）与化学竞赛元素化学笔记。
 
 ## 功能一览
 
@@ -60,6 +60,7 @@ web/                  前端静态页面
   assets/js/*.js
 scripts/
   seed_demo.py        导入演示数据（4 张知识卡 + 3 道题）
+  seed_competition.py 导入竞赛拓展数据（Cr/Mo/W/Fe/Ru/Os 6 张知识卡 + 4 道竞赛题）
   smoke_test.py       冒烟测试（覆盖上传、脱敏、提问、猜题、管理）
 docs/
   元素知识海龟汤-项目框架.md
@@ -88,11 +89,14 @@ python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 - 首次启动如果没有 `.env`，会自动生成随机令牌并打印在启动日志里；当前目录已有一份本地 `.env`，管理员令牌见其中的 `ADMIN_TOKEN`。**`.env` 包含密钥，不要上传到 GitHub。**
 - 想改令牌：编辑 `.env` 中的 `ADMIN_TOKEN` / `QUESTION_UPLOAD_TOKEN` / `ELEMENT_UPLOAD_TOKEN`（或删除它们让服务重新生成），然后重启。
 - 管理后台：http://127.0.0.1:8000/admin ，输入 `ADMIN_TOKEN` 登录。
-- 演示数据已导入到 `data/app.db`；需要重新导入时，在服务运行时执行：
+- 演示数据与竞赛拓展数据已导入到 `data/app.db`；需要重新导入时，在服务运行时执行：
 
 ```powershell
 python scripts/seed_demo.py
+python scripts/seed_competition.py
 ```
+
+  > 注意：这两个脚本按 upsert 覆盖内置卡片/题目；在后台手改过这些卡片后，重新运行脚本会恢复为脚本内的内容（自定义的新卡片不受影响）。
 
 - 冒烟测试（在服务运行时执行，会写入并清理 `q-test-001` 与 H 知识卡，请勿对生产库运行）：
 
