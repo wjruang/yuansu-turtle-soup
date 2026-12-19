@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex,nofollow">
+  <title>管理后台 · 元素知识海龟汤</title>
+  <link rel="stylesheet" href="/assets/css/style.css">
+</head>
+<body data-page="admin">
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/"><span class="brand-mark">◈</span><span>元素知识海龟汤</span></a>
+      <nav class="nav">
+        <a href="/" data-nav="home">题库</a>
+        <a href="/elements" data-nav="elements">元素知识库</a>
+        <a href="/me" data-nav="me">我的进度</a>
+        <a href="/admin" data-nav="admin">管理</a>
+      </nav>
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="切换深色/浅色主题">◐</button>
+    </div>
+  </header>
+
+  <main class="page">
+    <div class="container">
+      <!-- 登录 -->
+      <div id="loginView" class="admin-login" hidden>
+        <div class="card">
+          <div style="text-align:center; margin-bottom:14px;">
+            <span class="pill">🔐 仅管理员可访问</span>
+            <h1 style="margin:12px 0 6px;">管理后台</h1>
+            <p class="muted" style="margin:0;">请输入管理员令牌（服务器 .env 中的 <code>ADMIN_TOKEN</code>）。</p>
+          </div>
+          <form id="loginForm" autocomplete="off">
+            <div class="field">
+              <label for="loginToken">管理员令牌</label>
+              <input id="loginToken" type="password" placeholder="ADMIN_TOKEN" required autocomplete="off">
+            </div>
+            <button class="btn btn-primary btn-block" id="loginBtn" type="submit" style="margin-top:14px;">登录</button>
+          </form>
+          <div id="loginError" class="error-box" hidden style="margin-top:12px;"></div>
+        </div>
+      </div>
+
+      <!-- 后台主体 -->
+      <div id="appView" hidden>
+        <div class="row row-between" style="margin-bottom:14px; align-items:flex-start;">
+          <div>
+            <span class="pill">🛠️ 管理后台</span>
+            <h1 style="margin:10px 0 2px;">内容管理</h1>
+            <p class="muted small" id="baseUrlText" style="margin:0;"></p>
+          </div>
+          <div class="row">
+            <a class="btn btn-sm btn-ghost" href="/" target="_blank" rel="noopener">打开站点 ↗</a>
+            <button class="btn btn-sm btn-ghost" id="refreshBtn" type="button">刷新</button>
+            <button class="btn btn-sm btn-ghost" id="logoutBtn" type="button">退出登录</button>
+          </div>
+        </div>
+
+        <div class="tabs" id="adminTabs">
+          <button class="tab active" data-tab="overview" type="button">概览</button>
+          <button class="tab" data-tab="questions" type="button">题目管理</button>
+          <button class="tab" data-tab="elements" type="button">知识卡管理</button>
+          <button class="tab" data-tab="upload" type="button">上传与导入</button>
+          <button class="tab" data-tab="tokens" type="button">令牌与提示词</button>
+        </div>
+
+        <!-- 概览 -->
+        <section id="tab-overview" class="tab-panel active">
+          <div class="stat-grid" style="grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));">
+            <div class="stat-card"><b id="statQPub">—</b><span>已发布题目</span></div>
+            <div class="stat-card"><b id="statQDraft">—</b><span>草稿题目</span></div>
+            <div class="stat-card"><b id="statEUploaded">—</b><span>已上传知识卡</span></div>
+            <div class="stat-card"><b id="statECoverage">—</b><span>元素覆盖率（/118）</span></div>
+            <div class="stat-card"><b id="statPlayers">—</b><span>玩家数</span></div>
+            <div class="stat-card"><b id="statSolved">—</b><span>累计答对</span></div>
+          </div>
+
+          <div class="card" style="margin-top:16px;">
+            <h3 style="margin-top:0;">快捷入口</h3>
+            <div class="row">
+              <button class="btn btn-primary btn-sm" data-goto-tab="questions" type="button">题目管理</button>
+              <button class="btn btn-primary btn-sm" data-goto-tab="elements" type="button">知识卡管理</button>
+              <button class="btn btn-primary btn-sm" data-goto-tab="upload" type="button">粘贴 JSON 导入</button>
+              <button class="btn btn-primary btn-sm" data-goto-tab="tokens" type="button">令牌与 AI 提示词</button>
+            </div>
+            <p class="muted small" style="margin:12px 0 0;">提示：题目与知识卡都支持「直接调用接口上传」和「粘贴 JSON 由后台导入」两种方式。AI 无法联网时使用后者。</p>
+          </div>
+
+          <div class="card" style="margin-top:16px;">
+            <h3 style="margin-top:0;">最近更新</h3>
+            <div id="recentEvents" class="list-item-group"></div>
+          </div>
+        </section>
+
+        <!-- 题目管理 -->
+        <section id="tab-questions" class="tab-panel">
+          <div class="card">
+            <div class="row row-between" style="margin-bottom:12px; align-items:flex-end;">
+              <div class="row" style="align-items:flex-end;">
+                <div class="field" style="margin:0;">
+                  <label for="qSearch">搜索</label>
+                  <input id="qSearch" type="search" placeholder="标题 / ID">
+                </div>
+                <div class="field" style="margin:0;">
+                  <label for="qStatus">状态</label>
+                  <select id="qStatus">
+                    <option value="">全部</option>
+                    <option value="published">已发布</option>
+                    <option value="draft">草稿</option>
+                  </select>
+                </div>
+                <button class="btn btn-sm btn-primary" id="qSearchBtn" type="button">筛选</button>
+              </div>
+              <div class="row">
+                <button class="btn btn-sm btn-ghost" id="qExportBtn" type="button">导出 JSON</button>
+                <button class="btn btn-sm btn-ghost" id="qNewBtn" type="button">+ 新建题目</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>ID</th><th>标题</th><th>难度</th><th>标签</th><th>版本</th><th>状态</th><th>更新时间</th><th>操作</th></tr></thead>
+                <tbody id="qList"></tbody>
+              </table>
+            </div>
+            <div class="pagination" id="qPager"></div>
+          </div>
+        </section>
+
+        <!-- 知识卡管理 -->
+        <section id="tab-elements" class="tab-panel">
+          <div class="card">
+            <div class="row row-between" style="margin-bottom:12px; align-items:flex-end;">
+              <div class="row" style="align-items:flex-end;">
+                <div class="field" style="margin:0;">
+                  <label for="elSearch">搜索</label>
+                  <input id="elSearch" type="search" placeholder="符号 / 名称 / 原子序数">
+                </div>
+                <button class="btn btn-sm btn-primary" id="elSearchBtn" type="button">筛选</button>
+              </div>
+              <div class="row">
+                <button class="btn btn-sm btn-ghost" id="elExportBtn" type="button">导出 JSON</button>
+                <button class="btn btn-sm btn-ghost" id="elCoverageBtn" type="button">查看未上传名单</button>
+              </div>
+            </div>
+            <p class="muted small" id="elCoverageText" style="margin:0 0 10px;"></p>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>符号</th><th>名称</th><th>原子序数</th><th>版本</th><th>状态</th><th>更新时间</th><th>操作</th></tr></thead>
+                <tbody id="elList"></tbody>
+              </table>
+            </div>
+            <div id="elMissingWrap" class="card" style="margin-top:14px;" hidden>
+              <h3 style="margin-top:0;">未上传的元素（<span id="elMissingCount">0</span> / 118）</h3>
+              <p class="muted small">给 AI 生成知识卡时，可以指定从这批里选元素上传。</p>
+              <div id="elMissing" class="row" style="gap:6px;"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 上传与导入 -->
+        <section id="tab-upload" class="tab-panel">
+          <div class="card">
+            <h3 style="margin-top:0;">粘贴 JSON 导入</h3>
+            <p class="muted small">支持三种格式：数组、<code>{"items": [...]}</code>、或单个对象。先点「校验预览（dryRun）」，确认后点「正式导入」。与接口上传使用同一套校验、幂等与版本规则；即使使用管理员会话也不会跳过校验。</p>
+            <div class="row" style="margin-bottom:12px; align-items:flex-end;">
+              <div class="field" style="margin:0;">
+                <label for="upType">类型</label>
+                <select id="upType">
+                  <option value="question">题目</option>
+                  <option value="element">元素知识卡</option>
+                </select>
+              </div>
+              <div class="field" style="margin:0;">
+                <label for="upMode">题目更新策略</label>
+                <select id="upMode">
+                  <option value="upsert">upsert（已存在则更新）</option>
+                  <option value="create_only">create_only（仅新增，已存在报错）</option>
+                </select>
+              </div>
+              <div class="field" style="margin:0;">
+                <label for="upFile">导入文件（可选）</label>
+                <input id="upFile" type="file" accept=".json,application/json">
+              </div>
+            </div>
+            <textarea id="upJson" rows="14" spellcheck="false" placeholder='在这里粘贴 JSON，例如 {"items": [ ... ]}'></textarea>
+            <div class="row" style="margin-top:12px;">
+              <button class="btn btn-primary" id="upPreviewBtn" type="button">校验预览（dryRun）</button>
+              <button class="btn btn-primary" id="upConfirmBtn" type="button" disabled>正式导入</button>
+              <button class="btn btn-ghost" id="upClearBtn" type="button">清空</button>
+            </div>
+            <div id="upResult" style="margin-top:16px;"></div>
+          </div>
+        </section>
+
+        <!-- 令牌与提示词 -->
+        <section id="tab-tokens" class="tab-panel">
+          <div class="card">
+            <h3 style="margin-top:0;">令牌（仅管理员可见）</h3>
+            <p class="muted small">三枚令牌均保存在服务器环境变量 / <code>.env</code> 中。修改 <code>.env</code> 并重启服务即完成轮换，旧令牌立即失效。请只在 HTTPS 与可信环境下查看、复制，不要发到公开渠道。</p>
+            <div id="tokenList" class="prop-list"></div>
+          </div>
+          <div class="card" style="margin-top:16px;">
+            <h3 style="margin-top:0;">给 AI 的上传提示词</h3>
+            <p class="muted small">把提示词整段复制给外部 AI，它就会按固定格式整理素材并调用上传接口。如果 AI 不能联网，它应只输出 JSON，你粘贴到「上传与导入」即可。</p>
+            <div class="row" style="margin-bottom:10px;">
+              <button class="btn btn-primary btn-sm" data-prompt="question" type="button">生成题目上传提示词</button>
+              <button class="btn btn-primary btn-sm" data-prompt="element" type="button">生成知识卡上传提示词</button>
+              <button class="btn btn-ghost btn-sm" id="copyPromptBtn" type="button">复制当前提示词</button>
+            </div>
+            <div class="muted small" id="promptMeta" style="margin-bottom:8px;"></div>
+            <textarea id="promptText" rows="18" readonly spellcheck="false" placeholder="点击上方按钮生成提示词"></textarea>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- 编辑 / 版本 弹窗 -->
+  <div class="modal-backdrop" id="modalBackdrop" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" style="max-width: 880px;">
+      <div class="modal-head">
+        <h3 id="modalTitle">编辑</h3>
+        <button class="btn btn-sm btn-ghost" id="modalClose" type="button" aria-label="关闭">✕</button>
+      </div>
+      <p class="muted small" id="modalHint" style="margin:0 0 10px;"></p>
+      <textarea id="modalJson" rows="22" spellcheck="false"></textarea>
+      <div id="modalError" class="error-box" hidden style="margin-top:10px;"></div>
+      <div class="row" style="margin-top:14px; justify-content:flex-end;">
+        <button class="btn btn-ghost" id="modalCancel" type="button">关闭</button>
+        <button class="btn btn-primary" id="modalSave" type="button">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="site-footer">元素知识海龟汤 · 管理后台</footer>
+  <script src="/assets/js/common.js"></script>
+  <script src="/assets/js/admin.js"></script>
+</body>
+</html>
