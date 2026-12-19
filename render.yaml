@@ -7,9 +7,6 @@ services:
     envVars:
       - key: DATA_DIR
         value: /data
-      # 填部署后的公网地址，例如 https://yuansu-turtle-soup.onrender.com（不能带末尾斜杠）
-      - key: PUBLIC_BASE_URL
-        sync: false
       - key: COOKIE_SECURE
         value: "1"
       - key: SEED_DEMO
