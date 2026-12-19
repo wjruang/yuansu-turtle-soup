@@ -1,0 +1,13 @@
+.env
+data/
+shots/
+*.db
+*.db-wal
+*.db-shm
+__pycache__/
+*.pyc
+.venv/
+venv/
+.git/
+.gitignore
+docs/
