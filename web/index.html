@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="元素知识海龟汤：用推理找出隐藏的化学元素，解锁结构化元素知识卡。">
+  <title>元素知识海龟汤 · 题库</title>
+  <link rel="stylesheet" href="/assets/css/style.css">
+</head>
+<body data-page="home">
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/"><span class="brand-mark">◈</span><span>元素知识海龟汤</span></a>
+      <nav class="nav">
+        <a href="/" data-nav="home">题库</a>
+        <a href="/elements" data-nav="elements">元素知识库</a>
+        <a href="/me" data-nav="me">我的进度</a>
+        <a href="/admin" data-nav="admin">管理</a>
+      </nav>
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="切换深色/浅色主题">◐</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <span class="eyebrow">🧪 化学 × 推理</span>
+        <h1>每一瓶试剂，都藏着一个<span class="grad">元素</span></h1>
+        <p class="lead">阅读一段神秘的「汤面」，用预设问题追问、解锁提示、提交你的猜测，找出隐藏的化学元素。答对后解锁结构化的元素知识卡，把每一次推理变成看得见的知识。</p>
+        <div class="hero-actions">
+          <button class="btn btn-primary" id="randomHeroBtn" type="button">🎲 随机一题</button>
+          <a class="btn" href="/elements">浏览元素知识库</a>
+          <a class="btn btn-ghost" href="/me">我的进度</a>
+        </div>
+        <div class="hero-stats">
+          <div class="hero-stat"><b id="statQuestions">—</b><span>道谜题</span></div>
+          <div class="hero-stat"><b id="statElements">—</b><span>张知识卡</span></div>
+          <div class="hero-stat"><b>118</b><span>种化学元素</span></div>
+          <div class="hero-stat"><b>4</b><span>种预设回答</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="container page" id="library" style="padding-top: 8px;">
+      <div class="card">
+        <div class="card-title">
+          <h2 style="margin:0;">题库</h2>
+          <span class="muted small">没有头绪？先随机抽一题试试手气</span>
+        </div>
+        <div class="filters">
+          <div class="field">
+            <label for="qSearch">搜索</label>
+            <input id="qSearch" type="search" placeholder="标题 / 标签关键词">
+          </div>
+          <div class="field">
+            <label for="qDifficulty">难度</label>
+            <select id="qDifficulty">
+              <option value="">全部</option>
+              <option value="easy">简单</option>
+              <option value="medium">中等</option>
+              <option value="hard">困难</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="qSolved">状态</label>
+            <select id="qSolved">
+              <option value="">全部</option>
+              <option value="unsolved">未解</option>
+              <option value="solved">已解</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="qTag">标签</label>
+            <input id="qTag" type="text" placeholder="如：实验">
+          </div>
+          <div class="field">
+            <label>&nbsp;</label>
+            <button class="btn btn-ghost" id="resetFilters" type="button">重置</button>
+          </div>
+          <div class="field">
+            <label>&nbsp;</label>
+            <button class="btn" id="randomBtn" type="button">🎲 随机一题</button>
+          </div>
+        </div>
+        <div id="qGrid" class="cards-grid" style="margin-top: 18px;"></div>
+        <div id="qPager" class="pagination"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">元素知识海龟汤 · 化学推理小站</footer>
+  <script src="/assets/js/common.js"></script>
+  <script src="/assets/js/index.js"></script>
+</body>
+</html>
