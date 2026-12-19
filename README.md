@@ -1,5 +1,7 @@
 # 元素知识海龟汤
 
+GitHub 仓库：https://github.com/wjruang/yuansu-turtle-soup
+
 一个「化学元素知识 × 海龟汤推理」的互动学习小站：读一段神秘的「汤面」，通过提问、提示和猜题找出隐藏的化学元素，答对后解锁结构化的元素知识卡。
 
 - 前端：原生 HTML / CSS / JS（无框架、无构建步骤）
@@ -106,7 +108,7 @@ python scripts/smoke_test.py
 | `QUESTION_UPLOAD_TOKEN` | 题目上传令牌（给 AI 提示词用） | 自动生成并打印 |
 | `ELEMENT_UPLOAD_TOKEN` | 元素知识卡上传令牌 | 自动生成并打印 |
 | `DATA_DIR` | SQLite 数据目录 | `data` |
-| `PUBLIC_BASE_URL` | 公网地址，用于生成 AI 提示词中的接口地址 | 请求的 Host |
+| `PUBLIC_BASE_URL` | 公网地址，用于生成 AI 提示词中的接口地址 | Render 上取 `RENDER_EXTERNAL_URL`；否则取请求的 Host |
 | `ALLOWED_ORIGINS` | 允许跨域的前端来源，逗号分隔 | 空（同源） |
 | `COOKIE_SECURE` | 管理员 Cookie 是否仅 HTTPS | `0`（线上请设 `1`） |
 | `SESSION_TTL` | 管理员会话有效秒数 | `28800`（8 小时） |
@@ -139,25 +141,28 @@ python scripts/smoke_test.py
 
 Render 支持直接读取仓库里的 `render.yaml`（Blueprint，蓝图部署），也可以手动创建 Web Service：
 
-**方式 A：Blueprint（推荐）**
+**方式 A：Blueprint（推荐，一键部署）**
 
-1. 打开 https://render.com 注册并登录（可用 GitHub 账号登录并授权仓库）。
-2. 点右上角 **+ → Blueprint**，选择刚创建的仓库，Render 会识别 `render.yaml`。
-3. 应用蓝图时需要填写 `PUBLIC_BASE_URL`（例如 `https://yuansu-turtle-soup.onrender.com`，具体域名以 Render 分配为准；首次部署可先填占位，部署后再改）。
-4. 部署完成后，在服务的 **Environment** 页面可以看到自动生成的 `ADMIN_TOKEN`、`QUESTION_UPLOAD_TOKEN`、`ELEMENT_UPLOAD_TOKEN`，复制它们备用；把 `PUBLIC_BASE_URL` 改成最终域名，保存（服务会自动重启）。
-5. 打开 `https://你的域名` 即可访问。首次启动会自动导入演示数据（`SEED_DEMO=1`）。
+1. 打开 https://render.com 注册并登录（可用 GitHub 账号登录，按提示授权访问 `wjruang/yuansu-turtle-soup` 仓库）。
+2. 打开一键部署链接：https://render.com/deploy?repo=https://github.com/wjruang/yuansu-turtle-soup
+   （或点 Render 右上角 **+ → Blueprint**，选择 `yuansu-turtle-soup` 仓库。）
+3. 确认服务名 `yuansu-turtle-soup`、Runtime 自动识别为 Docker、Instance Type 为 **Free**，点 **Apply / Deploy**。不需要填写任何变量。
+   - Render 会自动注入 `RENDER_EXTERNAL_URL`，入口脚本会把它设为 `PUBLIC_BASE_URL`，提示词里的接口地址自动使用公网域名。
+4. 等待 2~5 分钟部署完成，页面顶部会显示你的网址（形如 `https://yuansu-turtle-soup.onrender.com`）。
+5. 在服务页 **Environment** 里可以看到自动生成的 `ADMIN_TOKEN`、`QUESTION_UPLOAD_TOKEN`、`ELEMENT_UPLOAD_TOKEN`，复制 `ADMIN_TOKEN` 用来登录 `/admin`。
+6. 打开你的网址即可访问。首次启动会自动导入演示数据（`SEED_DEMO=1`）。
 
 **方式 B：手动创建**
 
-1. Render 控制台点 **New → Web Service**，连接 GitHub 仓库。
+1. Render 控制台点 **New → Web Service**，连接 GitHub 仓库 `wjruang/yuansu-turtle-soup`。
 2. Root Directory 留空；Runtime 选 **Docker**；Instance Type 选 **Free**。
 3. 设置环境变量：
    - `DATA_DIR=/data`
-   - `PUBLIC_BASE_URL=https://你的域名`
    - `COOKIE_SECURE=1`
    - `SEED_DEMO=1`
    - `ADMIN_TOKEN`、`QUESTION_UPLOAD_TOKEN`、`ELEMENT_UPLOAD_TOKEN`（自己生成随机长字符串，或让 Render 生成）
-4. Create Web Service，等待构建完成（或稍后重新部署）。
+   - `PUBLIC_BASE_URL` 可不填（Render 自动注入 `RENDER_EXTERNAL_URL`，入口脚本会自动使用）
+4. Create Web Service，等待构建完成后打开 Render 分配的网址。
 
 部署后的日常更新：改 GitHub 仓库里的文件并提交，Render 会自动重新部署。
 
