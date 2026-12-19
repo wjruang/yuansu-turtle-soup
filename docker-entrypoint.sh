@@ -2,6 +2,8 @@
 set -e
 
 PORT="${PORT:-8000}"
+# Render 会自动注入 RENDER_EXTERNAL_URL（形如 https://xxx.onrender.com）；本地或其他平台可手动设置 PUBLIC_BASE_URL
+export PUBLIC_BASE_URL="${PUBLIC_BASE_URL:-${RENDER_EXTERNAL_URL:-}}"
 python -m uvicorn app.main:app --host 0.0.0.0 --port "$PORT" &
 UVICORN_PID=$!
 
